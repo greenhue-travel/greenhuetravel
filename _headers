@@ -3,3 +3,6 @@
 /assets/*.vcf
   Content-Type: text/vcard; charset=utf-8
   Content-Disposition: attachment; filename="seonhye-oh.vcf"
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
