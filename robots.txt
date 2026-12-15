@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /b/
 
 # AI 검색·답변 서비스도 환영합니다
 User-agent: OAI-SearchBot
