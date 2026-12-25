@@ -564,6 +564,35 @@ section,.strip{scroll-margin-top:64px}
 <a class="fab" href="https://pf.kakao.com/_nHFmX/chat" target="_blank" rel="noopener">카톡 상담</a>
 <script>(function(){var f=document.querySelector(".fab"),h=document.getElementById("top");if(!f||!h)return;var c=document.getElementById("contact");function u(){var e=c?c.getBoundingClientRect().top<window.innerHeight-40:false;f.classList.toggle("on",window.scrollY>h.offsetHeight-80&&!e)}window.addEventListener("scroll",u,{passive:true});u();})();</script>
 
+<!-- GH new year greeting 2027: shows 2026-12-31 to 2027-01-07 (KST), then never again. Preview: ?ny=1 -->
+<style>
+.ghny{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,22,17,.62)}
+.ghny.on{display:flex;animation:ghnyf .4s ease}
+@keyframes ghnyf{from{opacity:0}to{opacity:1}}
+.ghny-box{width:min(880px,100%,calc((100vh - 90px)*16/9));background:#12342A;border-radius:12px;overflow:hidden;outline:0;box-shadow:0 0 0 1px rgba(244,238,223,.22),0 24px 60px rgba(0,0,0,.4)}
+.ghny-box img{display:block;width:100%;height:auto}
+.ghny-ft{display:flex;justify-content:space-between;border-top:1px solid rgba(244,238,223,.16)}
+.ghny-ft button{background:none;border:0;color:#F4EEDF;font:500 15px 'Noto Sans KR',system-ui,sans-serif;min-height:48px;padding:0 20px;cursor:pointer}
+@media (max-width:640px){.ghny-box{width:min(340px,100%,calc((100vh - 90px)*3/4))}}
+@media (prefers-reduced-motion:reduce){.ghny.on{animation:none}}
+</style>
+<div class="ghny" id="ghNy" role="dialog" aria-modal="true" aria-label="새해 인사">
+ <div class="ghny-box" tabindex="-1">
+  <picture><source media="(max-width:640px)" data-srcset="assets/ny2027-card.jpg"><img data-src="assets/ny2027-wide.jpg" alt="2027년, 붉은 양의 해. 덕분에 여기까지 왔습니다. 새해에도 잘 모시겠습니다. 그린휴 오선혜"></picture>
+  <div class="ghny-ft"><button type="button" data-ny="today">오늘 하루 보지 않기</button><button type="button" data-ny="close">닫기</button></div>
+ </div>
+</div>
+<script>
+(function(){var p=document.getElementById('ghNy');if(!p)return;var q=location.search,pv=/[?&]ny=1/.test(q),k='gh_ny_hide',s='gh_ny_seen';
+var d=new Date(Date.now()+324e5).toISOString().slice(0,10);
+if(!pv){if(d<'2026-12-31'||d>'2027-01-07'||/src=(qr|q|b)/.test(q))return;
+try{if(localStorage.getItem(k)===d||sessionStorage.getItem(s))return;}catch(e){}}
+var last;function close(){p.classList.remove('on');document.removeEventListener('keydown',esc);if(last&&last.focus)last.focus();}
+function esc(e){if(e.key==='Escape')close();}
+setTimeout(function(){p.querySelectorAll('[data-srcset]').forEach(function(e){e.srcset=e.getAttribute('data-srcset');});var i=p.querySelector('img');
+i.onload=function(){i.onload=null;last=document.activeElement;p.classList.add('on');p.querySelector('.ghny-box').focus({preventScroll:true});document.addEventListener('keydown',esc);try{sessionStorage.setItem(s,'1');}catch(e){}};i.src=i.getAttribute('data-src');},800);
+p.addEventListener('click',function(e){var a=e.target.getAttribute('data-ny');if(a==='today'){try{localStorage.setItem(k,d);}catch(x){}}if(a||e.target===p)close();});})();
+</script>
 <!-- GH event popup -->
 <style>
 .ghp{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,30,24,.45);backdrop-filter:blur(2px)}
