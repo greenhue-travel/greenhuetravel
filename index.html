@@ -566,7 +566,7 @@ section,.strip{scroll-margin-top:64px}
 
 <!-- GH new year greeting 2027: shows 2026-12-31 to 2027-01-07 (KST), then never again. Preview: ?ny=1 -->
 <style>
-.ghny{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,22,17,.62)}
+.ghny{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,22,17,.62)}
 .ghny.on{display:flex;animation:ghnyf .4s ease}
 @keyframes ghnyf{from{opacity:0}to{opacity:1}}
 .ghny-box{width:min(880px,100%,calc((100vh - 90px)*16/9));background:#12342A;border-radius:12px;overflow:hidden;outline:0;box-shadow:0 0 0 1px rgba(244,238,223,.22),0 24px 60px rgba(0,0,0,.4)}
@@ -583,15 +583,22 @@ section,.strip{scroll-margin-top:64px}
  </div>
 </div>
 <script>
-(function(){var p=document.getElementById('ghNy');if(!p)return;var q=location.search,pv=/[?&]ny=1/.test(q),k='gh_ny_hide',s='gh_ny_seen';
-var d=new Date(Date.now()+324e5).toISOString().slice(0,10);
-if(!pv){if(d<'2026-12-31'||d>'2027-01-07'||/src=(qr|q|b)/.test(q))return;
-try{if(localStorage.getItem(k)===d||sessionStorage.getItem(s))return;}catch(e){}}
-var last;function close(){p.classList.remove('on');document.removeEventListener('keydown',esc);if(last&&last.focus)last.focus();}
+(function(){var p=document.getElementById('ghNy');if(!p)return;var pv=/[?&]ny=1/.test(location.search),k='gh_ny_hide',s='gh_ny_seen',shown='',last;
+function day(){return new Date(Date.now()+324e5).toISOString().slice(0,10);}
+function get(o,n){try{return window[o].getItem(n);}catch(e){return null;}}
+function set(o,n,v){try{window[o].setItem(n,v);}catch(e){}}
+// Shows on every arrival or refresh until "today" is pressed; not again when moving around inside the site.
+function due(d){if(pv)return true;if(d<'2026-12-31'||d>'2027-01-07'||get('localStorage',k)===d)return false;
+return !(get('sessionStorage',s)===d&&document.referrer.indexOf(location.origin)===0);}
+function close(){p.classList.remove('on');document.removeEventListener('keydown',esc);if(last&&last.focus)last.focus();}
 function esc(e){if(e.key==='Escape')close();}
-setTimeout(function(){p.querySelectorAll('[data-srcset]').forEach(function(e){e.srcset=e.getAttribute('data-srcset');});var i=p.querySelector('img');
-i.onload=function(){i.onload=null;last=document.activeElement;p.classList.add('on');p.querySelector('.ghny-box').focus({preventScroll:true});document.addEventListener('keydown',esc);try{sessionStorage.setItem(s,'1');}catch(e){}};i.src=i.getAttribute('data-src');},800);
-p.addEventListener('click',function(e){var a=e.target.getAttribute('data-ny');if(a==='today'){try{localStorage.setItem(k,d);}catch(x){}}if(a||e.target===p)close();});})();
+function open(d){if(p.classList.contains('on'))return;last=document.activeElement;p.classList.add('on');p.querySelector('.ghny-box').focus({preventScroll:true});document.addEventListener('keydown',esc);set('sessionStorage',s,d);}
+function run(){var d=day();if(shown===d||!due(d))return;shown=d;var i=p.querySelector('img');if(i.getAttribute('src'))return open(d);
+i.onload=function(){open(d);i.onload=null;};p.querySelectorAll('[data-srcset]').forEach(function(e){e.srcset=e.getAttribute('data-srcset');});i.src=i.getAttribute('data-src');setTimeout(function(){if(i.onload){i.onload=null;open(d);}},3000);}
+setTimeout(run,800);
+// A tab left open since before the greeting period also gets it when the visitor comes back to it.
+document.addEventListener('visibilitychange',function(){if(!document.hidden)run();});window.addEventListener('pageshow',function(e){if(e.persisted)run();});
+p.addEventListener('click',function(e){var a=e.target.getAttribute('data-ny');if(a==='today')set('localStorage',k,day());if(a||e.target===p)close();});})();
 </script>
 <!-- GH event popup -->
 <style>
