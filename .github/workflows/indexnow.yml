@@ -1,0 +1,30 @@
+name: 검색엔진에 새 글 알리기
+on:
+  push:
+    branches: [main]
+    paths: ['*.html', 'd838ce2c98a3bf0bf93f62eddb651d28.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          KEY=d838ce2c98a3bf0bf93f62eddb651d28
+          FILES=""
+          if [ "$EVENT" = push ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+            CHANGED=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD)
+            # 키 파일이 처음 올라온 때는 전체 페이지를 알린다
+            if ! echo "$CHANGED" | grep -qx "$KEY.txt"; then
+              FILES=$(echo "$CHANGED" | grep -E '^[a-z0-9-]+\.html$' || true)
+              [ -n "$FILES" ] || exit 0
+            fi
+          fi
+          python3 src/indexnow.py "$KEY" $FILES
